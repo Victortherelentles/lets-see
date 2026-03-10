@@ -1,0 +1,48 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ferrofluid Resonator</title>
+    <link rel="stylesheet" href="./ferrofluid-resonator.css">
+  </head>
+  <body>
+    <main class="experience">
+      <canvas class="stage" data-stage aria-hidden="true"></canvas>
+
+      <form class="link-shell" data-link-form autocomplete="off">
+        <label class="sr-only" for="music-link">Music link</label>
+        <div class="link-shell__row">
+          <input
+            id="music-link"
+            name="music-link"
+            type="url"
+            placeholder="paste a spotify or youtube link"
+            inputmode="url"
+            autocomplete="off"
+          >
+          <button class="link-shell__submit" type="submit" aria-label="Load music link">Beam</button>
+          <button
+            class="link-shell__toggle"
+            type="button"
+            data-action="toggle-player"
+            aria-expanded="false"
+            hidden
+          >
+            Player
+          </button>
+        </div>
+        <p class="link-shell__status" data-status>
+          The fluid is drifting on its own. Paste a link when you want it to listen.
+        </p>
+      </form>
+
+      <section class="embed-shell" data-embed-shell hidden aria-label="Embedded player">
+        <div class="embed-shell__inner" data-embed-container></div>
+      </section>
+    </main>
+
+    <script type="module" src="./ferrofluid-resonator.js"></script>
+  </body>
+</html>
+

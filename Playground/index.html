@@ -1,0 +1,416 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Retopo Atelier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="./ferrofluid-resonator.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="ambient ambient--cyan" aria-hidden="true"></div>
+      <div class="ambient ambient--violet" aria-hidden="true"></div>
+      <div class="ambient-grid" aria-hidden="true"></div>
+
+      <header class="topbar glass-panel" aria-label="Application header">
+        <div class="brand">
+          <div class="brand__mark" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div>
+            <p class="eyebrow">Iterative Retopo Workflow</p>
+            <h1>Retopo Atelier</h1>
+          </div>
+        </div>
+
+        <p class="topbar__subtitle">
+          Compare source and generated meshes side by side, inspect UVs, and refine topology with an artist-first tool flow.
+        </p>
+
+        <div class="topbar__status">
+          <span class="pill">OBJ / GLB / FBX</span>
+          <span class="pill pill--active" data-session-state>Waiting for source mesh</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="control-panel glass-panel" aria-label="Workflow controls">
+          <section class="panel-block">
+            <div class="section-heading">
+              <div>
+                <p>Source Mesh</p>
+                <h2>Upload</h2>
+              </div>
+              <span>01</span>
+            </div>
+
+            <label class="dropzone" data-dropzone tabindex="0">
+              <input
+                class="sr-only"
+                type="file"
+                accept=".obj,.glb,.fbx"
+                data-model-input
+              >
+              <span class="dropzone__badge">Drag and drop</span>
+              <strong>Bring in a high poly asset</strong>
+              <p>Import `.obj`, `.glb`, or `.fbx` and stage it instantly for analysis.</p>
+              <span class="dropzone__hint">Click to browse or drop a file here.</span>
+            </label>
+
+            <article class="file-card" data-file-card hidden aria-live="polite">
+              <div class="file-card__header">
+                <div>
+                  <p class="file-card__label">Current asset</p>
+                  <strong data-file-name>No file loaded</strong>
+                </div>
+                <span class="file-card__type" data-file-type>--</span>
+              </div>
+
+              <dl class="file-card__meta">
+                <div>
+                  <dt>Size</dt>
+                  <dd data-file-size>--</dd>
+                </div>
+                <div>
+                  <dt>Meshes</dt>
+                  <dd data-file-meshes>--</dd>
+                </div>
+                <div>
+                  <dt>Triangles</dt>
+                  <dd data-file-triangles>--</dd>
+                </div>
+                <div>
+                  <dt>UVs</dt>
+                  <dd data-file-uvs>--</dd>
+                </div>
+              </dl>
+            </article>
+          </section>
+
+          <section class="panel-block">
+            <div class="section-heading">
+              <div>
+                <p>Topology Pass</p>
+                <h2>Retopo Options</h2>
+              </div>
+              <span>02</span>
+            </div>
+
+            <label class="control">
+              <span class="control__meta">
+                <strong>Target polycount</strong>
+                <output data-polycount-output>12,000 tris</output>
+              </span>
+              <input
+                type="range"
+                min="1000"
+                max="60000"
+                step="500"
+                value="12000"
+                data-target-polycount
+              >
+            </label>
+
+            <label class="field">
+              <span>Reduction profile</span>
+              <select data-retopo-mode>
+                <option value="preserve">Preserve silhouette</option>
+                <option value="balanced" selected>Balanced cleanup</option>
+                <option value="aggressive">Aggressive simplification</option>
+              </select>
+            </label>
+
+            <label class="toggle">
+              <input type="checkbox" checked data-quad-guidance>
+              <span class="toggle__track" aria-hidden="true"></span>
+              <span class="toggle__copy">
+                <strong>Quad guidance</strong>
+                <small>Bias the reduction pass toward calmer edge flow.</small>
+              </span>
+            </label>
+
+            <div class="button-row">
+              <button type="button" data-action="generate-lowpoly" disabled>Generate low poly</button>
+              <button type="button" class="button--ghost" data-action="regenerate-topology" disabled>Regenerate topology</button>
+            </div>
+          </section>
+
+          <section class="panel-block">
+            <div class="section-heading">
+              <div>
+                <p>UV Layout</p>
+                <h2>UV Options</h2>
+              </div>
+              <span>03</span>
+            </div>
+
+            <label class="field">
+              <span>Unwrap quality</span>
+              <select data-uv-quality>
+                <option value="quick">Quick preview</option>
+                <option value="balanced" selected>Balanced islands</option>
+                <option value="precision">Precision packing</option>
+              </select>
+            </label>
+
+            <label class="toggle">
+              <input type="checkbox" checked data-preserve-source-uvs>
+              <span class="toggle__track" aria-hidden="true"></span>
+              <span class="toggle__copy">
+                <strong>Preserve imported UVs</strong>
+                <small>Keep source UVs when they look usable.</small>
+              </span>
+            </label>
+
+            <div class="button-row">
+              <button type="button" data-action="generate-uvs" disabled>Generate UVs</button>
+              <button type="button" class="button--ghost" data-action="regenerate-uvs" disabled>Regenerate UVs</button>
+            </div>
+          </section>
+
+          <section class="panel-block">
+            <div class="section-heading">
+              <div>
+                <p>Texture Transfer</p>
+                <h2>Bake Options</h2>
+              </div>
+              <span>04</span>
+            </div>
+
+            <div class="map-grid" role="group" aria-label="Bake maps">
+              <label class="chip-toggle">
+                <input type="checkbox" value="normal" checked data-bake-map="normal">
+                <span>Normal</span>
+              </label>
+              <label class="chip-toggle">
+                <input type="checkbox" value="ao" checked data-bake-map="ao">
+                <span>AO</span>
+              </label>
+              <label class="chip-toggle">
+                <input type="checkbox" value="albedo" checked data-bake-map="albedo">
+                <span>Color</span>
+              </label>
+              <label class="chip-toggle">
+                <input type="checkbox" value="height" checked data-bake-map="height">
+                <span>Height</span>
+              </label>
+            </div>
+
+            <button type="button" data-action="bake-maps" disabled>Bake maps</button>
+          </section>
+
+          <section class="panel-block">
+            <div class="section-heading">
+              <div>
+                <p>Delivery</p>
+                <h2>Export</h2>
+              </div>
+              <span>05</span>
+            </div>
+
+            <label class="field">
+              <span>Export format</span>
+              <select data-export-format>
+                <option value="glb" selected>GLB package</option>
+                <option value="obj">OBJ mesh</option>
+              </select>
+            </label>
+
+            <button type="button" data-action="export" disabled>Export model and textures</button>
+          </section>
+        </aside>
+
+        <section class="main-panel">
+          <section class="comparison-grid" aria-label="Model comparison workspace">
+            <article class="viewer-panel glass-panel">
+              <header class="viewer-panel__header">
+                <div>
+                  <p class="viewer-panel__eyebrow">Left Panel</p>
+                  <h2>Original High Poly</h2>
+                </div>
+                <div class="viewer-panel__meta">
+                  <span data-high-stats>Awaiting source mesh</span>
+                </div>
+              </header>
+
+              <div class="viewer-panel__toolbar">
+                <button type="button" class="viewer-pill" data-viewer-action="fit" data-viewer-target="high">Fit</button>
+                <button type="button" class="viewer-pill" data-viewer-action="wireframe" data-viewer-target="high">Wireframe</button>
+              </div>
+
+              <div class="viewer-stage" data-viewer="high">
+                <div class="empty-state" data-viewer-empty="high">
+                  <strong>High poly viewport</strong>
+                  <p>Orbit, zoom, and inspect the original source mesh here after upload.</p>
+                </div>
+              </div>
+
+              <footer class="viewer-footer">
+                <span>Drag to orbit</span>
+                <span>Shift + drag to pan</span>
+                <span>Scroll to zoom</span>
+              </footer>
+            </article>
+
+            <article class="viewer-panel glass-panel">
+              <header class="viewer-panel__header">
+                <div>
+                  <p class="viewer-panel__eyebrow">Right Panel</p>
+                  <h2>Generated Low Poly</h2>
+                </div>
+                <div class="viewer-panel__meta">
+                  <span data-low-stats>Generate a low poly pass to begin comparison</span>
+                </div>
+              </header>
+
+              <div class="viewer-panel__toolbar">
+                <button type="button" class="viewer-pill" data-viewer-action="fit" data-viewer-target="low">Fit</button>
+                <button type="button" class="viewer-pill" data-viewer-action="wireframe" data-viewer-target="low">Wireframe</button>
+              </div>
+
+              <div class="viewer-stage" data-viewer="low">
+                <div class="empty-state" data-viewer-empty="low">
+                  <strong>Low poly viewport</strong>
+                  <p>Retopo results appear here for orbitable side-by-side review.</p>
+                </div>
+              </div>
+
+              <footer class="viewer-footer">
+                <span data-reduction-ratio>Reduction ratio will appear after retopo</span>
+              </footer>
+            </article>
+          </section>
+
+          <section class="analysis-grid">
+            <article class="uv-panel glass-panel">
+              <header class="uv-panel__header">
+                <div>
+                  <p class="viewer-panel__eyebrow">UV Workspace</p>
+                  <h2>Generated UV Layout</h2>
+                </div>
+                <div class="uv-panel__meta" data-uv-summary>No UV layout generated yet</div>
+              </header>
+
+              <div class="uv-canvas-shell">
+                <canvas width="1024" height="1024" data-uv-canvas></canvas>
+                <div class="empty-state empty-state--overlay" data-uv-empty>
+                  <strong>UV atlas preview</strong>
+                  <p>Generate or regenerate UVs to inspect the packed layout here.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="status-panel glass-panel">
+              <header class="status-panel__header">
+                <div>
+                  <p class="viewer-panel__eyebrow">Pipeline Status</p>
+                  <h2>Processing</h2>
+                </div>
+                <label class="toggle toggle--compact">
+                  <input type="checkbox" checked data-sync-cameras>
+                  <span class="toggle__track" aria-hidden="true"></span>
+                  <span class="toggle__copy">
+                    <strong>Sync cameras</strong>
+                    <small>Mirror orbit changes between panels.</small>
+                  </span>
+                </label>
+              </header>
+
+              <ol class="pipeline" data-pipeline>
+                <li class="pipeline-step is-active" data-step="upload">
+                  <span class="pipeline-step__dot"></span>
+                  <div>
+                    <strong>Upload</strong>
+                    <small>Bring in the source asset.</small>
+                  </div>
+                </li>
+                <li class="pipeline-step" data-step="analyze">
+                  <span class="pipeline-step__dot"></span>
+                  <div>
+                    <strong>Analyze</strong>
+                    <small>Inspect counts, materials, and UV readiness.</small>
+                  </div>
+                </li>
+                <li class="pipeline-step" data-step="retopo">
+                  <span class="pipeline-step__dot"></span>
+                  <div>
+                    <strong>Retopo</strong>
+                    <small>Build the low poly comparison mesh.</small>
+                  </div>
+                </li>
+                <li class="pipeline-step" data-step="uv">
+                  <span class="pipeline-step__dot"></span>
+                  <div>
+                    <strong>UV</strong>
+                    <small>Pack a readable 0-1 layout.</small>
+                  </div>
+                </li>
+                <li class="pipeline-step" data-step="bake">
+                  <span class="pipeline-step__dot"></span>
+                  <div>
+                    <strong>Bake</strong>
+                    <small>Generate texture previews for export.</small>
+                  </div>
+                </li>
+                <li class="pipeline-step" data-step="export">
+                  <span class="pipeline-step__dot"></span>
+                  <div>
+                    <strong>Export</strong>
+                    <small>Download the mesh, UVs, and baked maps.</small>
+                  </div>
+                </li>
+              </ol>
+
+              <section class="progress-card" aria-live="polite">
+                <div class="progress-card__header">
+                  <strong>Active status</strong>
+                  <span data-progress-value>8%</span>
+                </div>
+                <div class="progress-bar" aria-hidden="true">
+                  <span data-progress-fill></span>
+                </div>
+                <p data-progress-copy>Ready for a source mesh.</p>
+              </section>
+
+              <section class="warning-stack">
+                <h3>Warnings and notes</h3>
+                <div class="warning-list" data-warning-list>
+                  <article class="warning-card">
+                    <strong>Browser-first prototype</strong>
+                    <p>Upload a mesh to begin. Comparison, UV preview, and export are all staged in the interface.</p>
+                  </article>
+                </div>
+              </section>
+
+              <section class="activity-feed">
+                <div class="activity-feed__header">
+                  <h3>Recent activity</h3>
+                </div>
+                <div class="feed-list" data-feed-list aria-live="polite"></div>
+              </section>
+            </article>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./ferrofluid-resonator.js"></script>
+  </body>
+</html>
+
